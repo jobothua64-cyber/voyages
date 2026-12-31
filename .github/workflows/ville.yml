@@ -1,5 +1,6 @@
 # La fabrique de ville : carte en relief, points pratiques et crédits photo d'une ville.
 # Se lance en envoyant villes/<ville>/commande.json, ou à la main (onglet Actions).
+# « quoi » dans ce fichier choisit ce qu'on refait : carte, pratique, credits.
 name: Fabrique de ville
 on:
   push:
@@ -34,10 +35,11 @@ jobs:
           [ -n "$D" ] || { echo "Aucune carte du monde trouvée"; exit 1; }
           for v in ${{ steps.v.outputs.liste }}; do
             C=$(node -pe 'const v=JSON.parse(require("fs").readFileSync("villes/index.json")).find(x=>x.id===process.argv[1]);v?v.cadre.join(","):""' "$v"); [ -n "$C" ] || { echo "$v absente de villes/index.json"; exit 1; }
-            ./pmtiles extract "https://build.protomaps.com/$D.pmtiles" "villes/$v/carte.pmtiles" --bbox="$C" --maxzoom=15
-            node outils/osm.mjs "$v" || echo "::warning::points pratiques non relevés pour $v"
-            node outils/credits.mjs "$v" || echo "::warning::crédits photo non relevés pour $v"
-            echo "{\"carte\":\"$D\",\"cadre\":[$C]}" > "villes/$v/fabrique.json"; ls -la "villes/$v"
+            Q=$(node -pe 'try{(JSON.parse(require("fs").readFileSync("villes/"+process.argv[1]+"/commande.json")).quoi||["carte","pratique","credits"]).join(" ")}catch{"carte pratique credits"}' "$v"); echo "$v : $Q"
+            case " $Q " in *" carte "*) ./pmtiles extract "https://build.protomaps.com/$D.pmtiles" "villes/$v/carte.pmtiles" --bbox="$C" --maxzoom=15; echo "{\"carte\":\"$D\",\"cadre\":[$C]}" > "villes/$v/fabrique.json";; esac
+            case " $Q " in *" pratique "*) node outils/osm.mjs "$v" || echo "::warning::points pratiques non relevés pour $v";; esac
+            case " $Q " in *" credits "*) node outils/credits.mjs "$v" || echo "::warning::crédits photo non relevés pour $v";; esac
+            ls -la "villes/$v"
           done
           rm -f pmtiles; node outils/controle.mjs
       - name: Ranger
