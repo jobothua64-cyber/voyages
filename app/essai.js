@@ -4,7 +4,8 @@ import * as ml from './lib/maplibre-gl.js';
 import { creerTrajets } from './coeur/trajets.js';
 import { cap, vers } from './coeur/viseur.js';
 import { Valise, coffreIDB } from './service/valise.js';
-const $ = i => document.getElementById(i), VERSION = 1, DEPOT = 'jobothua64-cyber/voyages', SAGRADA = [41.40369, 2.17433], SANTPAU = [41.4117, 2.1744];
+import { releve, heure } from './service/meteo.js';
+const $ = i => document.getElementById(i), VERSION = 2, DEPOT = 'jobothua64-cyber/voyages', SAGRADA = [41.40369, 2.17433], SANTPAU = [41.4117, 2.1744];
 const E = {
   gps: ['Position', 'Le téléphone dit où vous êtes, au mètre près.'],
   boussole: ['Boussole', 'Pour viser un monument et savoir son nom.'],
@@ -26,7 +27,7 @@ const demande = (p, s) => attends(p, s, 'Pas de réponse.').catch(() => { throw 
 const MOTS = { ok: 'réussi', non: 'non', faire: 'à faire', cours: 'en cours', '': 'pas encore essayé' };
 function peins(k) { const [e = '', v = ''] = R[k] || [], b = $('f-' + k); b.className = 'f ' + e; b.querySelector('span').textContent = v; b.setAttribute('aria-label', `${E[k][0]} : ${MOTS[e]}${v ? ', ' + v : ''}`); }
 function dis(k) { const [e = '', v = '', d = ''] = R[k] || []; $('detail').textContent = `${E[k][0]} : ${MOTS[e]}. ${e === 'non' && d ? d : e === 'ok' ? d || E[k][1] : e === 'faire' ? E[k][2] || E[k][1] : E[k][1]}`; }
-function note(k, e, v = '', d = '') { R[k] = [e, v, d]; garde(); peins(k); }
+function note(k, e, v = '', d = '', t = '') { R[k] = [e, v, d, t]; garde(); peins(k); } // t : le détail technique, seulement dans le résultat copié
 $('fenetres').append(...Object.keys(E).map(k => { const b = document.createElement('button'); b.type = 'button'; b.id = 'f-' + k; b.innerHTML = '<div class="v"><span></span><i></i></div><b></b>'; b.querySelector('b').textContent = E[k][0]; b.onclick = () => dis(k); return b; }));
 Object.keys(E).forEach(k => { if (R[k]?.[0] === 'cours') delete R[k]; peins(k); });
 
@@ -47,15 +48,19 @@ async function ville() {
   return { source: valise.source('barcelone'), mo: f.taille / 1e6, dou: deja ? 'téléphone' : 'réseau' };
 }
 let carte, pret, T;
-async function dessine() {
-  const { source, mo, dou } = await ville(), P = new pmtiles.Protocol(); P.add(new pmtiles.PMTiles(source)); ml.addProtocol('pmtiles', P.tile);
-  ml.setWorkerUrl(new URL('app/lib/maplibre-gl-worker.js', location.href).href);
+// Le trajet se calcule sans la carte : si la 3D manque, il doit marcher quand même.
+const chemin = (async () => {
   T = creerTrajets(await (await fetch('villes/barcelone/rues.json')).json());
   const t0 = performance.now(), o = T.options(SAGRADA, SANTPAU)[0]; E.trajet.ms = Math.max(1, Math.round(performance.now() - t0)); E.trajet.min = Math.round(o.minutes);
-  const chemin = o.etapes[0].trace.map(p => { const [a, b] = T.versLatLon(p); return [b, a]; });
+  return o.etapes[0].trace.map(p => { const [a, b] = T.versLatLon(p); return [b, a]; });
+})();
+chemin.catch(() => {});
+async function dessine() {
+  const { source, mo, dou } = await ville(), trace = await chemin, P = new pmtiles.Protocol(); P.add(new pmtiles.PMTiles(source)); ml.addProtocol('pmtiles', P.tile);
+  ml.setWorkerUrl(new URL('app/lib/maplibre-gl-worker.js', location.href).href);
   const G = ['get', 'kind'], rue = (id, w, c, l) => ({ id, type: 'line', source: 'v', 'source-layer': 'roads', filter: ['in', G, ['literal', l]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, w * .12, 18, w * 3.2] } });
   carte = new ml.Map({ container: 'carte', center: [2.1744, 41.4058], zoom: 15.2, pitch: 62, bearing: 18, maxPitch: 70, attributionControl: false, fadeDuration: 0, pixelRatio: Math.min(devicePixelRatio || 1, 2),
-    style: { version: 8, glyphs: new URL('app/lib/polices/', location.href).href + '{fontstack}/{range}.pbf', sources: { v: { type: 'vector', url: 'pmtiles://barcelone', attribution: '© OpenStreetMap' }, t: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: chemin } } } },
+    style: { version: 8, glyphs: new URL('app/lib/polices/', location.href).href + '{fontstack}/{range}.pbf', sources: { v: { type: 'vector', url: 'pmtiles://barcelone', attribution: '© OpenStreetMap' }, t: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: trace } } } },
       light: { anchor: 'map', position: [1.4, 250, 50], color: '#ffe3c4', intensity: .42 }, sky: { 'sky-color': '#2a3a68', 'horizon-color': '#c08e93', 'fog-color': '#8d86a3', 'sky-horizon-blend': .7, 'horizon-fog-blend': .8, 'fog-ground-blend': .75 },
       layers: [{ id: 'sol', type: 'background', paint: { 'background-color': '#56648f' } }, { id: 'vert', type: 'fill', source: 'v', 'source-layer': 'landuse', filter: ['in', G, ['literal', ['park', 'garden', 'grass', 'forest', 'wood', 'cemetery', 'pitch']]], paint: { 'fill-color': '#4b7a70' } }, { id: 'eau', type: 'fill', source: 'v', 'source-layer': 'water', paint: { 'fill-color': '#2f4a86' } },
         rue('r1', 3, '#7c88b0', ['path', 'other']), rue('r2', 6, '#8d99bf', ['minor_road']), rue('r3', 9, '#a7b1d2', ['major_road', 'highway']),
@@ -69,7 +74,7 @@ async function dessine() {
   $('legende').textContent = `Barcelone, ${dou === 'téléphone' ? 'lue dans ton téléphone' : 'rangée dans ton téléphone'} (${mo.toFixed(0)} Mo).\nDe la Sagrada à Sant Pau : ${E.trajet.min} min à pied.`;
   window.PRET = true;
 }
-ouverture(); pret = dessine().catch(e => { $('legende').textContent = 'La carte n’a pas pu s’ouvrir : ' + (e?.message || e); throw e; }); pret.catch(() => {});
+ouverture(); pret = dessine().catch(e => { const t = String(e?.message || e), m = /webgl/i.test(t) ? 'Ce navigateur n’affiche pas la 3D. Ouvre la page dans Safari, sur l’iPhone.' : navigator.onLine ? 'La carte n’a pas pu s’ouvrir. Ferme la page, rouvre-la et relance.' : 'La carte attend le réseau pour se ranger dans le téléphone.'; $('legende').textContent = m; throw Object.assign(new Error(m), { technique: t }); }); pret.catch(() => {});
 
 // ---- les essais ----
 const essais = {
@@ -81,22 +86,22 @@ const essais = {
     const s = E.gps.ici ? ` La Sagrada est vers ${vers(cap(E.gps.ici, SAGRADA))}.` : ''; return [`${Math.round(e.c)}°`, `Tu regardes vers ${vers(e.c)}${e.p > 0 ? `, à ${Math.round(e.p)}° près` : ''}.${s}`];
   },
   async carte() { await attends(pret, 60, 'La carte ne s’ouvre pas.'); let n = 0; const f = () => n++; carte.on('render', f); const t = performance.now(); carte.easeTo({ bearing: carte.getBearing() + 70, duration: 2500, easing: x => x }); await new Promise(r => carte.once('moveend', r)); carte.off('render', f); const i = Math.round(n / ((performance.now() - t) / 1000)); if (i < 12) return ['lente', `${i} images par seconde : on prendra la carte à plat.`]; return ['fluide', `${i} images par seconde.`]; },
-  async trajet() { await attends(pret, 60, 'Les rues ne sont pas là.'); return [`${E.trajet.min} min`, `Trouvé en ${E.trajet.ms} ms parmi ${T.taille.rues.toLocaleString('fr-FR')} bouts de rue.`]; },
+  async trajet() { await attends(chemin, 60, 'Les rues ne sont pas là.'); return [`${E.trajet.min} min`, `Trouvé en ${E.trajet.ms} ms parmi ${T.taille.rues.toLocaleString('fr-FR')} bouts de rue.`]; },
   async place() { if (!navigator.storage?.estimate) throw new Error('Ce téléphone ne le dit pas.'); const q = await navigator.storage.estimate(), g = q.quota / 1e9; return [`${g < 10 ? g.toFixed(1).replace('.', ',') : Math.round(g)} Go`, `Une ville prend quelques dizaines de Mo.`]; },
   async garde() { if (!navigator.storage?.persist) throw new Error('Ce téléphone ne le propose pas. Ton tri aura quand même sa copie dans le coffre.'); if (await navigator.storage.persisted() || await navigator.storage.persist()) return ['oui', 'Mémoire protégée.']; if (!icone) return ['faire', 'à faire']; throw new Error('Pas promis. Ton tri aura quand même sa copie dans le coffre.'); },
-  async meteo() { const r = await demande(fetch('https://api.open-meteo.com/v1/forecast?latitude=41.39&longitude=2.17&current=temperature_2m,precipitation&timezone=Europe%2FMadrid', { cache: 'no-store' }), 12), j = await r.json(); return [`${Math.round(j.current.temperature_2m)} °C`, `À Barcelone, relevé de ${j.current.time.slice(11).replace(':', ' h ')} (Open-Meteo).`]; },
+  async meteo() { const m = await releve(41.39, 2.17); return [`${Math.round(m.temperature)} °C`, `À Barcelone, ${heure(m.quand, 'Europe/Madrid')} (${m.service}${m.rates.length ? ', en secours' : ''}).`, m.rates.join(' ; ')]; },
   async github() { const r = await demande(fetch('https://api.github.com/rate_limit', { cache: 'no-store' }), 12), j = await r.json(); if (!j.resources) throw new Error('GitHub ne répond pas comme prévu.'); return ['oui', 'GitHub répond à l’appli.']; },
   async voix() { if (!('speechSynthesis' in window)) throw new Error('Pas de voix ici.'); let v = speechSynthesis.getVoices(); if (!v.length) { await Promise.race([new Promise(r => speechSynthesis.addEventListener('voiceschanged', r, { once: true })), new Promise(r => setTimeout(r, 2500))]); v = speechSynthesis.getVoices(); } const f = v.filter(x => x.lang.startsWith('fr')); if (!f.length) throw new Error('Aucune voix française trouvée.'); return ['oui', `${f.length} voix en français.`]; },
   async ecran() { if (!navigator.wakeLock) throw new Error('Cet iPhone ne le permet pas.'); const w = await navigator.wakeLock.request('screen'); await w.release(); return ['oui', 'L’écran peut rester allumé.']; }
 };
 const os = () => { const m = navigator.userAgent.match(/(?:iPhone )?OS (\d+[_\d]*)|Version\/([\d.]+)/g); return m ? m.join(' ').replace(/_/g, '.') : navigator.userAgent.slice(0, 60); };
-const bilan = () => `Essai de l’iPhone n° ${VERSION}, ${new Date().toLocaleString('fr-FR')}\n${os()}, écran ${screen.width} × ${screen.height}, ${icone ? 'ouvert par l’icône' : 'ouvert dans Safari'}\n` + Object.keys(E).map(k => { const [e = '', v = '', d = ''] = R[k] || []; return `${E[k][0]} : ${MOTS[e]}${v && v !== 'à faire' ? ` (${v})` : ''}${d ? `. ${d}` : ''}`; }).join('\n');
+const bilan = () => `Essai de l’iPhone n° ${VERSION}, ${new Date().toLocaleString('fr-FR')}\n${os()}, écran ${screen.width} × ${screen.height}, ${icone ? 'ouvert par l’icône' : 'ouvert dans Safari'}\n` + Object.keys(E).map(k => { const [e = '', v = '', d = ''] = R[k] || []; return `${E[k][0]} : ${MOTS[e]}${v && v !== 'à faire' ? ` (${v})` : ''}${d ? `. ${d}` : ''}${R[k]?.[3] ? ` [${R[k][3].slice(0, 140)}]` : ''}`; }).join('\n');
 function suite() { const reste = Object.keys(E).filter(k => R[k]?.[0] !== 'ok'); $('suite').hidden = false; $('lancer').textContent = 'Relancer les essais'; $('lancer').classList.add('discret'); document.body.classList.add('fini'); $('claude').href = `https://claude.ai/code/new?repo=${DEPOT}&q=${encodeURIComponent('Range ce résultat dans ETAT.md du coffre voyages-prive, partie « Essai de l’iPhone », puis dis-moi en trois lignes ce que ça change.\n\n' + bilan())}`; return reste; }
 $('lancer').onclick = async () => {
   const permis = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : Promise.resolve('granted'); // dans le geste, sinon l'iPhone refuse
   $('lancer').disabled = true; $('lancer').textContent = 'Essais en cours…'; ouverture();
   for (const k of Object.keys(essais)) { R[k] = ['cours']; peins(k); }
-  const un = async k => { try { const [v, d] = await essais[k](permis); if (v === 'faire') note(k, 'faire', d); else note(k, 'ok', v, d); } catch (e) { note(k, 'non', 'non', e?.message || 'Ça n’a pas marché.'); } };
+  const un = async k => { try { const [v, d, t] = await essais[k](permis); if (v === 'faire') note(k, 'faire', d); else note(k, 'ok', v, d, t); } catch (e) { note(k, 'non', 'non', e?.message || 'Ça n’a pas marché.', e?.technique || e?.rates?.join(' ; ')); } };
   await Promise.all([(async () => { await un('gps'); await un('boussole'); })(), (async () => { await un('trajet'); await un('carte'); })(), ...['place', 'garde', 'meteo', 'github', 'voix', 'ecran'].map(un)]);
   $('lancer').disabled = false; const r = suite(), n = 12 - r.length;
   $('detail').textContent = r.length ? `${n} fenêtres allumées sur 12. Touche les autres pour savoir quoi faire. Ensuite, copie le résultat : il va dans ton message de départ.` : 'Toute la façade est allumée. Copie le résultat : il va dans ton message de départ.'; window.FINI = true;

@@ -34,6 +34,7 @@ app/coeur/      calcul pur, sans écran ni réseau, essayé dans Node
   maintenant.js   trois idées, leurs raisons, l'heure limite pour partir
 app/service/    ce qui parle au dehors
   depot.js        le coffre : lit, fusionne, garde dans voyages-prive
+  meteo.js        le temps qu'il fait, par deux services, avec son heure
   valise.js       une ville rangée dans le téléphone, par tranches, reprise après coupure
 app/ecrans/     un dossier par écran : carte, maintenant, lieux, programme, carnet
 app/lib/        ce qu'on emprunte (carte, polices), avec les licences
@@ -49,7 +50,7 @@ Le format d'un lieu est décrit dans `villes/LISEZ-MOI.md`. Il fait foi : les é
 
 - Des fichiers simples, ouverts tels quels par le navigateur : pas de framework, pas d'étape de fabrication. `coeur` ne connaît ni l'écran ni le réseau ; `ecrans` ne calcule rien d'important.
 - Un comportement nouveau dans `coeur` commence par son essai.
-- Rien ne se charge depuis un autre site, sauf les données demandées (GitHub, Open-Meteo). La règle de sécurité en tête de `index.html` (Content-Security-Policy) reste stricte : elle protège la clé du coffre.
+- Rien ne se charge depuis un autre site, sauf les données demandées (GitHub, Open-Meteo, MET Norvège en secours). La règle de sécurité en tête de `index.html` (Content-Security-Policy) reste stricte : elle protège la clé du coffre.
 - Le coffre s'écrit au plus une fois toutes les 10 secondes, et quand l'appli passe à l'arrière-plan.
 - `sw.js` : changer `VERSION` à chaque mise à jour, et n'y lister que des fichiers qui existent.
 - Vitesse, sur un téléphone lent simulé : premier écran en moins de 2,5 s, liste de 1 000 lieux en moins de 0,5 s, carte fluide au doigt.
