@@ -1,0 +1,6 @@
+[
+{"id":"nuit","nom":"Le Gòtic de nuit","phrase":"Des façades illuminées, un pont, une place cachée et les ruelles du Call","lieux":["credit","santjaume","bisbe","neri","call"],"metres":823,"relire":true},
+{"id":"matin","nom":"Le vieux Barcelone, le matin","phrase":"Un suís, un crâne caché, quatre colonnes romaines, une cascade","lieux":["suis","neri","bisbe","ardiaca","frisos","temple","born","ciutadella","paixano"],"metres":3712,"relire":true},
+{"id":"soir","nom":"Jusqu’au port, le soir","phrase":"Le baiser, une photo à deux, une église gratuite et les lumières","lieux":["baiser","matik","mar","port"],"metres":1865,"relire":true},
+{"id":"lumi","nom":"Sous les lumières de décembre","phrase":"Une expo gratuite, l’avenue illuminée et un grand spectacle dehors","lieux":["vicens","robert","lumgracia","nadalcat"],"metres":2891,"relire":true}
+]

@@ -1,0 +1,1 @@
+{ "name": "voyages", "private": true, "type": "module", "scripts": { "essais": "node --test \"essais/*.test.mjs\"" } }

@@ -1,0 +1,13 @@
+# Un voyant : vert si les essais passent, rouge sinon. Tourne à chaque envoi.
+name: Essais
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  essais:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node --test "essais/*.test.mjs"
+      - run: node outils/controle.mjs

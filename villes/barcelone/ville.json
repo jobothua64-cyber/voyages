@@ -1,0 +1,44 @@
+{
+ "id": "barcelone",
+ "vu": "2026-12-28",
+ "infos": [
+  {
+   "sujet": "urgences",
+   "texte": "112, partout en Espagne.",
+   "source": null
+  },
+  {
+   "sujet": "metro",
+   "texte": "5 h à minuit du dimanche au jeudi. Plus tard le vendredi et le samedi : heures à reprendre sur tmb.cat.",
+   "source": null
+  },
+  {
+   "sujet": "vols",
+   "texte": "Pickpockets sur la Rambla, dans le métro et à la plage. Sac devant, téléphone jamais sur la table.",
+   "source": null
+  },
+  {
+   "sujet": "repas",
+   "texte": "On déjeune vers 14 h, on dîne vers 21 h.",
+   "source": null
+  },
+  {
+   "sujet": "fermetures",
+   "texte": "Beaucoup de musées ferment le lundi. À contrôler lieu par lieu.",
+   "source": null
+  }
+ ],
+ "a_completer": [
+  "billets et cartes de transport",
+  "aéroport et trajet vers le centre",
+  "quartiers où dormir",
+  "jours fériés de l’année",
+  "eau, toilettes et consignes",
+  "arnaques",
+  "langue et politesse",
+  "pourboire",
+  "prises électriques",
+  "numéros utiles"
+ ],
+ "note": "Repris de la page de décembre 2026, sans source enregistrée : à reprendre par le citadin."
+}

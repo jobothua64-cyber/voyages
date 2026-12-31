@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Voyages",
+  "short_name": "Voyages",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2f3f6b",
+  "theme_color": "#2f3f6b",
+  "icons": [
+    { "src": "app/icones/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "app/icones/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

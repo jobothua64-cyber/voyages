@@ -1,0 +1,12 @@
+[
+{"nom":"Suís","quoi":"Chocolat noir épais et chantilly","lieu":"suis","prix":null},
+{"nom":"Bomba","quoi":"Boule de pomme de terre farcie, sauce piquante","lieu":"bomba","prix":null},
+{"nom":"Patates braves","quoi":"Frites, aïoli et sauce piquante","lieu":"tomas","prix":null},
+{"nom":"Churros et chocolat","quoi":"À tremper, le matin ou à 17 h","lieu":"xurreria","prix":null},
+{"nom":"Escudella","quoi":"Le bouillon de Noël et ses gros galets","lieu":null,"prix":null},
+{"nom":"Crema catalana","quoi":"Lait, citron, cannelle, croûte de sucre brûlé","lieu":null,"prix":null},
+{"nom":"Torró","quoi":"Le nougat de Noël, mou ou dur","lieu":"torrons","prix":null},
+{"nom":"Vermut","quoi":"L’apéritif du midi, avec une olive","lieu":"gracia","prix":null},
+{"nom":"Cava","quoi":"Les bulles d’ici, debout au comptoir","lieu":"paixano","prix":null},
+{"nom":"Croquetes","quoi":"Jugez un bar à ses croquettes","lieu":null,"prix":null}
+]

@@ -1,0 +1,17 @@
+[
+{"id":"quadrat","lieu":"sagrada","photo":"img/dt_quadrat.jpg","titre":"Le carré qui fait toujours 33","indice":"Façade de la Passion, côté coucher du soleil. Additionnez une ligne, une colonne, une diagonale."},
+{"id":"crane","lieu":"bisbe","photo":"img/bisbe.jpg","titre":"Le crâne au poignard","indice":"Arrêtez-vous pile sous le pont du Bisbe et levez la tête."},
+{"id":"tortue","lieu":"ardiaca","photo":"img/ardiaca.jpg","titre":"La tortue du facteur","indice":"Sur la boîte aux lettres, avec des hirondelles. Le marbre est poli : on la caresse pour se porter chance."},
+{"id":"oies","lieu":"cathedrale","photo":"g/cathedrale1.jpg","titre":"Treize oies","indice":"Dans le cloître de la cathédrale. Comptez-les."},
+{"id":"mammouth","lieu":"ciutadella","photo":"img/dt_mamut.jpg","titre":"Le mammouth","indice":"Grandeur nature, dans la Ciutadella. Il y en a un qui s’assoit dans sa trompe."},
+{"id":"bastaix","lieu":"mar","photo":"img/dt_bastaix.jpg","titre":"Les porteurs de pierres","indice":"Deux petits hommes de bronze sur la grande porte de Santa Maria del Mar."},
+{"id":"carassa","lieu":"carassa","photo":"img/carassa.jpg","titre":"La tête qui vous regarde","indice":"Au coin du carrer dels Mirallers et de Vigatans."},
+{"id":"geants","lieu":"frisos","photo":"img/frisos.jpg","titre":"Les géants de Picasso","indice":"Un géant et une géante, dans la frise de la plaça Nova."},
+{"id":"casque","lieu":"reial","photo":"g/reial1.jpg","titre":"Le casque ailé","indice":"Tout en haut des lampadaires de Gaudí, avec deux serpents."},
+{"id":"signe","lieu":"miromosaic","photo":"img/miromosaic.jpg","titre":"La dalle signée Miró","indice":"Une seule dalle porte sa signature, sur la Rambla. Tout le monde marche dessus."},
+{"id":"dragon","lieu":"cuadros","photo":"g/cuadros1.jpg","titre":"Le dragon qui tient la lampe","indice":"À l’angle de la maison aux parapluies, face à la Boqueria."},
+{"id":"pave","lieu":"panots","photo":"g/panots1.jpg","titre":"Le poulpe sous vos pieds","indice":"Un poulpe, une ammonite, une algue : le trottoir du passeig de Gràcia, dessiné par Gaudí."},
+{"id":"chat","lieu":"raval","photo":"img/raval.jpg","titre":"Le chat de Botero","indice":"Regardez ses oreilles, puis ses moustaches."},
+{"id":"caganer","lieu":"caganer","photo":"img/dt_caganer.jpg","titre":"Quelqu’un que vous connaissez","indice":"Un caganer à la tête d’une star ou d’un président. À vous de le trouver."},
+{"id":"gorgee","lieu":"canaletes","photo":"img/canaletes.jpg","titre":"La gorgée magique","indice":"La légende est écrite au pied de la fontaine. À garder pour la fin."}
+]

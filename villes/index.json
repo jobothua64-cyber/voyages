@@ -1,0 +1,44 @@
+[
+ {
+  "id": "barcelone",
+  "nom": "Barcelone",
+  "pays": "Espagne",
+  "fuseau": "Europe/Madrid",
+  "centre": [
+   41.3874,
+   2.1686
+  ],
+  "cadre": [
+   2.052,
+   41.317,
+   2.235,
+   41.47
+  ],
+  "langues": [
+   "ca",
+   "es"
+  ],
+  "monnaie": "€"
+ },
+ {
+  "id": "bilbao",
+  "nom": "Bilbao",
+  "pays": "Espagne",
+  "fuseau": "Europe/Madrid",
+  "centre": [
+   43.263,
+   -2.935
+  ],
+  "cadre": [
+   -3.06,
+   43.22,
+   -2.86,
+   43.35
+  ],
+  "langues": [
+   "eu",
+   "es"
+  ],
+  "monnaie": "€"
+ }
+]

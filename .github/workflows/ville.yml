@@ -1,0 +1,50 @@
+# La fabrique de ville : carte en relief, points pratiques et crédits photo d'une ville.
+# Se lance en envoyant villes/<ville>/commande.json, ou à la main (onglet Actions).
+name: Fabrique de ville
+on:
+  push:
+    branches: [main]
+    paths: ['villes/*/commande.json']
+  workflow_dispatch:
+    inputs:
+      ville: { description: 'Nom du dossier de la ville', required: true }
+permissions: { contents: write, pages: write }
+concurrency: fabrique
+jobs:
+  ville:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Quelles villes
+        id: v
+        env: { DEMANDE: '${{ inputs.ville }}' }
+        run: |
+          if [ -n "$DEMANDE" ]; then echo "liste=$(printf %s "$DEMANDE" | tr -cd 'a-z0-9-')" >> "$GITHUB_OUTPUT"
+          else echo "liste=$(git diff --name-only HEAD~1 HEAD -- 'villes/*/commande.json' | cut -d/ -f2 | sort -u | tr '\n' ' ')" >> "$GITHUB_OUTPUT"; fi
+      - name: Outil de découpe des cartes
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download --repo protomaps/go-pmtiles --pattern '*_Linux_x86_64.tar.gz' --output - | tar xz pmtiles
+      - name: Fabriquer
+        run: |
+          for j in $(seq 0 12); do D=$(date -u -d "-$j day" +%Y%m%d); if curl -fsI "https://build.protomaps.com/$D.pmtiles" >/dev/null; then break; fi; D=; done
+          [ -n "$D" ] || { echo "Aucune carte du monde trouvée"; exit 1; }
+          for v in ${{ steps.v.outputs.liste }}; do
+            C=$(node -pe 'const v=JSON.parse(require("fs").readFileSync("villes/index.json")).find(x=>x.id===process.argv[1]);v?v.cadre.join(","):""' "$v"); [ -n "$C" ] || { echo "$v absente de villes/index.json"; exit 1; }
+            ./pmtiles extract "https://build.protomaps.com/$D.pmtiles" "villes/$v/carte.pmtiles" --bbox="$C" --maxzoom=15
+            node outils/osm.mjs "$v" || echo "::warning::points pratiques non relevés pour $v"
+            node outils/credits.mjs "$v" || echo "::warning::crédits photo non relevés pour $v"
+            echo "{\"carte\":\"$D\",\"cadre\":[$C]}" > "villes/$v/fabrique.json"; ls -la "villes/$v"
+          done
+          rm -f pmtiles; node outils/controle.mjs
+      - name: Ranger
+        run: |
+          git config user.name "robot voyages"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add villes; git diff --cached --quiet || { git commit -m "Fabrique de ville : ${{ steps.v.outputs.liste }}"; git pull --rebase; git push; }
+      # Un envoi fait par un robot ne met pas la page à jour tout seul : on le demande. Refusé ? Le prochain envoi de Claude s'en charge.
+      - name: Mettre en ligne
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api --method POST "/repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Page pas encore à jour, un envoi normal suffira"
