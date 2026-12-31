@@ -6,7 +6,7 @@
 | PMTiles (une ville dans un fichier) | voir l'en-tête du fichier | BSD 3 clauses | https://github.com/protomaps/PMTiles |
 | Noto Sans (noms des rues) | | SIL OFL 1.1 | https://github.com/protomaps/basemaps-assets |
 | Sofia Sans Condensed (les titres) | | SIL OFL 1.1 | https://github.com/lettersoup/Sofia-Sans |
-| Carte de Florence (essai) | août 2024 | ODbL, © contributeurs OpenStreetMap | https://github.com/protomaps/PMTiles |
+| Cartes des villes | jour de la fabrication, dans `fabrique.json` | ODbL, © contributeurs OpenStreetMap, par Protomaps | https://protomaps.com |
 | Rues | | ODbL, © contributeurs OpenStreetMap | https://github.com/anvaka/index-large-cities |
 
 Rien n'est chargé depuis un autre site : tout est dans ce dépôt.

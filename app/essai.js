@@ -4,7 +4,7 @@ import * as ml from './lib/maplibre-gl.js';
 import { creerTrajets } from './coeur/trajets.js';
 import { cap, vers } from './coeur/viseur.js';
 import { Valise, coffreIDB } from './service/valise.js';
-const $ = i => document.getElementById(i), VERSION = 1, DEPOT = 'jobothua64-cyber/voyages', SAGRADA = [41.4036, 2.1744], DUOMO = [43.7731, 11.2560], PONT = [43.7680, 11.2531];
+const $ = i => document.getElementById(i), VERSION = 1, DEPOT = 'jobothua64-cyber/voyages', SAGRADA = [41.40369, 2.17433], SANTPAU = [41.4117, 2.1744];
 const E = {
   gps: ['Position', 'Le téléphone dit où vous êtes, au mètre près.'],
   boussole: ['Boussole', 'Pour viser un monument et savoir son nom.'],
@@ -41,31 +41,32 @@ function ouverture() {
 // ---- la ville, dans un seul fichier, rangée dans le téléphone ----
 const valise = new Valise({ coffre: coffreIDB('voyages') });
 async function ville() {
-  const deja = await valise.complete('florence').catch(() => false);
-  const f = await valise.remplir('florence', 'villes/essai-florence/carte.pmtiles', { version: 'essai-1', progres: (a, t) => { $('legende').textContent = `Florence arrive… ${Math.round(a / t * 100)} %`; } });
-  return { source: valise.source('florence'), mo: f.taille / 1e6, dou: deja ? 'téléphone' : 'réseau' };
+  const deja = await valise.complete('barcelone').catch(() => false);
+  if (!deja) $('legende').textContent = 'Barcelone arrive…';
+  const f = await valise.remplir('barcelone', 'villes/barcelone/carte.pmtiles', { version: '20261231', progres: (a, t) => { $('legende').textContent = `Barcelone arrive : ${Math.round(a / t * 100)} % de ${Math.round(t / 1e6)} Mo`; } });
+  return { source: valise.source('barcelone'), mo: f.taille / 1e6, dou: deja ? 'téléphone' : 'réseau' };
 }
 let carte, pret, T;
 async function dessine() {
   const { source, mo, dou } = await ville(), P = new pmtiles.Protocol(); P.add(new pmtiles.PMTiles(source)); ml.addProtocol('pmtiles', P.tile);
   ml.setWorkerUrl(new URL('app/lib/maplibre-gl-worker.js', location.href).href);
-  T = creerTrajets(await (await fetch('villes/essai-florence/rues.json')).json());
-  const t0 = performance.now(), o = T.options(DUOMO, PONT)[0]; E.trajet.ms = Math.max(1, Math.round(performance.now() - t0)); E.trajet.min = Math.round(o.minutes);
+  T = creerTrajets(await (await fetch('villes/barcelone/rues.json')).json());
+  const t0 = performance.now(), o = T.options(SAGRADA, SANTPAU)[0]; E.trajet.ms = Math.max(1, Math.round(performance.now() - t0)); E.trajet.min = Math.round(o.minutes);
   const chemin = o.etapes[0].trace.map(p => { const [a, b] = T.versLatLon(p); return [b, a]; });
-  const G = ['get', 'pmap:kind'], rue = (id, w, c, l) => ({ id, type: 'line', source: 'v', 'source-layer': 'roads', filter: ['in', G, ['literal', l]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, w * .12, 18, w * 3.2] } });
-  carte = new ml.Map({ container: 'carte', center: [11.2545, 43.7702], zoom: 15.35, pitch: 60, bearing: 158, maxPitch: 70, attributionControl: false, fadeDuration: 0, pixelRatio: Math.min(devicePixelRatio || 1, 2),
-    style: { version: 8, glyphs: new URL('app/lib/polices/', location.href).href + '{fontstack}/{range}.pbf', sources: { v: { type: 'vector', url: 'pmtiles://florence', attribution: '© OpenStreetMap' }, t: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: chemin } } } },
+  const G = ['get', 'kind'], rue = (id, w, c, l) => ({ id, type: 'line', source: 'v', 'source-layer': 'roads', filter: ['in', G, ['literal', l]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, w * .12, 18, w * 3.2] } });
+  carte = new ml.Map({ container: 'carte', center: [2.1744, 41.4058], zoom: 15.2, pitch: 62, bearing: 18, maxPitch: 70, attributionControl: false, fadeDuration: 0, pixelRatio: Math.min(devicePixelRatio || 1, 2),
+    style: { version: 8, glyphs: new URL('app/lib/polices/', location.href).href + '{fontstack}/{range}.pbf', sources: { v: { type: 'vector', url: 'pmtiles://barcelone', attribution: '© OpenStreetMap' }, t: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: chemin } } } },
       light: { anchor: 'map', position: [1.4, 250, 50], color: '#ffe3c4', intensity: .42 }, sky: { 'sky-color': '#2a3a68', 'horizon-color': '#c08e93', 'fog-color': '#8d86a3', 'sky-horizon-blend': .7, 'horizon-fog-blend': .8, 'fog-ground-blend': .75 },
       layers: [{ id: 'sol', type: 'background', paint: { 'background-color': '#56648f' } }, { id: 'vert', type: 'fill', source: 'v', 'source-layer': 'landuse', filter: ['in', G, ['literal', ['park', 'garden', 'grass', 'forest', 'wood', 'cemetery', 'pitch']]], paint: { 'fill-color': '#4b7a70' } }, { id: 'eau', type: 'fill', source: 'v', 'source-layer': 'water', paint: { 'fill-color': '#2f4a86' } },
-        rue('r1', 3, '#7c88b0', ['path', 'other']), rue('r2', 6, '#8d99bf', ['minor_road']), rue('r3', 9, '#a7b1d2', ['medium_road', 'major_road', 'highway']),
+        rue('r1', 3, '#7c88b0', ['path', 'other']), rue('r2', 6, '#8d99bf', ['minor_road']), rue('r3', 9, '#a7b1d2', ['major_road', 'highway']),
         { id: 'tb', type: 'line', source: 't', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5a3d00', 'line-width': 10 } }, { id: 't', type: 'line', source: 't', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffd766', 'line-width': 6 } },
-        { id: 'bati', type: 'fill-extrusion', source: 'v', 'source-layer': 'buildings', minzoom: 13, paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'height'], 9], 0, '#e8c3a8', 30, '#e0a98a', 90, '#cf7d5f'], 'fill-extrusion-height': ['coalesce', ['get', 'height'], 9], 'fill-extrusion-opacity': 1 } },
+        { id: 'bati', type: 'fill-extrusion', source: 'v', 'source-layer': 'buildings', minzoom: 13, paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'height'], 9], 0, '#e8c3a8', 30, '#e0a98a', 90, '#cf7d5f'], 'fill-extrusion-height': ['coalesce', ['get', 'height'], 9], 'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0], 'fill-extrusion-opacity': 1 } },
         { id: 't2', type: 'line', source: 't', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffd766', 'line-width': 6, 'line-opacity': .55 } },
         { id: 'noms', type: 'symbol', source: 'v', 'source-layer': 'roads', minzoom: 15.6, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': '#fff', 'text-halo-color': '#3b4a7a', 'text-halo-width': 1.5 } }] } });
   carte.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
   carte.on('error', e => { window.ERREURS = [...(window.ERREURS || []), String(e.error?.message || e.error)]; });
   await attends(new Promise(r => carte.once('idle', r)), 60, 'la carte ne finit pas de se dessiner');
-  $('legende').textContent = `Florence, ${dou === 'téléphone' ? 'lue dans ton téléphone' : 'rangée dans ton téléphone'} (${mo.toFixed(0)} Mo).\nDu Duomo au Ponte Vecchio : ${E.trajet.min} min à pied.`;
+  $('legende').textContent = `Barcelone, ${dou === 'téléphone' ? 'lue dans ton téléphone' : 'rangée dans ton téléphone'} (${mo.toFixed(0)} Mo).\nDe la Sagrada à Sant Pau : ${E.trajet.min} min à pied.`;
   window.PRET = true;
 }
 ouverture(); pret = dessine().catch(e => { $('legende').textContent = 'La carte n’a pas pu s’ouvrir : ' + (e?.message || e); throw e; }); pret.catch(() => {});

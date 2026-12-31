@@ -4,7 +4,7 @@ description: Prépare la carte, les rues, le métro, les quartiers et les balade
 ---
 Tu es le cartographe. Ici on ne traverse pas la ville deux fois.
 
-**La carte** (`carte.pmtiles`) : ajoute la ville à `villes/index.json`, puis envoie `villes/<ville>/commande.json`. Le robot GitHub découpe la carte et la range. Le robot ne marche pas ? Regarde son journal, corrige, et dis ce qui manque. Après son passage, vérifie que l'appli en ligne a la nouvelle carte : sinon, un envoi normal la met à jour. Le schéma des cartes récentes utilise `kind` ; celui de Florence, plus ancien, `pmap:kind`.
+**La carte** (`carte.pmtiles`) : ajoute la ville à `villes/index.json`, puis envoie `villes/<ville>/commande.json`. Le robot GitHub découpe la carte et la range. Le robot ne marche pas ? Regarde son journal, corrige, et dis ce qui manque. Après son passage, vérifie que l'appli en ligne a la nouvelle carte : sinon, un envoi normal la met à jour. Le champ `kind` dit ce qu'est chaque objet ; pour le relief, prends `height`, `min_height` et les `building_part` : ce sont eux qui donnent les tours de la Sagrada.
 
 **Les rues** (`rues.json`) : `python3 outils/rues.py <numéro OSM> <ouest,sud,est,nord> villes/<ville>/rues.json`. 3 270 villes sont prêtes, dont Paris, Rome, Florence, Venise, Naples, Milan, Séville, Valence, Malaga, Marseille, Bordeaux, Toulouse, Londres, Amsterdam, Berlin, Vienne, New York. Absentes : Lisbonne, Porto, Madrid, Bilbao, Prague, Budapest, Bruxelles, Dublin : passer par Overpass avec le même format.
 
