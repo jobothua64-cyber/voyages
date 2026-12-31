@@ -35,6 +35,9 @@ Object.keys(E).forEach(k => { if (R[k]?.[0] === 'cours') delete R[k]; peins(k); 
 const icone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const sw = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready) : Promise.reject(new Error('pas de mode sans réseau'));
 sw.catch(() => {});
+// Une version plus récente vient d'arriver : on la montre tout de suite. Sans ça, la première ouverture après une mise à jour affiche encore l'ancienne. Jamais pendant un essai.
+let occupe = false;
+if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { const f = () => occupe ? setTimeout(f, 500) : location.reload(); f(); }, { once: true });
 function ouverture() {
   if (icone) note('icone', 'ok', 'oui'); else if (R.icone?.[0] !== 'ok') note('icone', 'faire', 'à faire');
   if (!navigator.onLine && navigator.serviceWorker?.controller) note('avion', 'ok', 'oui', 'Ouvert sans aucun réseau.'); else if (R.avion?.[0] !== 'ok') note('avion', 'faire', 'à faire');
@@ -99,12 +102,12 @@ const bilan = () => `Essai de l’iPhone n° ${VERSION}, ${new Date().toLocaleSt
 function suite() { const reste = Object.keys(E).filter(k => R[k]?.[0] !== 'ok'); $('suite').hidden = false; $('lancer').textContent = 'Relancer les essais'; $('lancer').classList.add('discret'); document.body.classList.add('fini'); $('claude').href = `https://claude.ai/code/new?repo=${DEPOT}&q=${encodeURIComponent('Range ce résultat dans ETAT.md du coffre voyages-prive, partie « Essai de l’iPhone », puis dis-moi en trois lignes ce que ça change.\n\n' + bilan())}`; return reste; }
 $('lancer').onclick = async () => {
   const permis = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : Promise.resolve('granted'); // dans le geste, sinon l'iPhone refuse
-  $('lancer').disabled = true; $('lancer').textContent = 'Essais en cours…'; ouverture();
+  occupe = true; $('lancer').disabled = true; $('lancer').textContent = 'Essais en cours…'; ouverture();
   for (const k of Object.keys(essais)) { R[k] = ['cours']; peins(k); }
   const un = async k => { try { const [v, d, t] = await essais[k](permis); if (v === 'faire') note(k, 'faire', d); else note(k, 'ok', v, d, t); } catch (e) { note(k, 'non', 'non', e?.message || 'Ça n’a pas marché.', e?.technique || e?.rates?.join(' ; ')); } };
   await Promise.all([(async () => { await un('gps'); await un('boussole'); })(), (async () => { await un('trajet'); await un('carte'); })(), ...['place', 'garde', 'meteo', 'github', 'voix', 'ecran'].map(un)]);
   $('lancer').disabled = false; const r = suite(), n = 12 - r.length;
-  $('detail').textContent = r.length ? `${n} fenêtres allumées sur 12. Touche les autres pour savoir quoi faire. Ensuite, copie le résultat : il va dans ton message de départ.` : 'Toute la façade est allumée. Copie le résultat : il va dans ton message de départ.'; window.FINI = true;
+  $('detail').textContent = r.length ? `${n} fenêtres allumées sur 12. Touche les autres pour savoir quoi faire. Ensuite, copie le résultat : il va dans ton message de départ.` : 'Toute la façade est allumée. Copie le résultat : il va dans ton message de départ.'; window.FINI = true; occupe = false;
 };
 $('copier').onclick = async () => { const t = bilan(); try { await navigator.clipboard.writeText(t); } catch { const z = document.createElement('textarea'); z.value = t; document.body.append(z); z.select(); document.execCommand('copy'); z.remove(); } $('copier').textContent = 'Copié'; setTimeout(() => { $('copier').textContent = 'Copier le résultat'; }, 1800); };
 if (Object.keys(essais).some(k => R[k]?.[0] === 'ok')) suite();

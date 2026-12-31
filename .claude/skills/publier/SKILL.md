@@ -7,7 +7,7 @@ description: Mettre l'appli à jour sans toucher au tri, avec copie, essais, con
 La personne a donné son accord permanent. Ne lui redemande pas. Une étape rouge : on s'arrête.
 
 1. **Copie.** Agent gardien, partie « avant ». Rien ne part sans une copie datée du tri.
-2. **Essais.** Agent testeur. Les deux moteurs, réseau coupé, le cas réel.
+2. **Essais.** Agent testeur. Les deux moteurs, réseau coupé, le cas réel, et `python3 essais/navigateurs/mise-a-jour.py` : la nouvelle version se voit dès la première ouverture.
 3. **Contrôle.** `node outils/controle.mjs`. Rien de privé, taille sous 900 Mo.
 4. **Version.** Change `VERSION` dans `sw.js`. Ajoute une ligne lisible dans `NOUVEAUTES.md` : ce que ça change pour eux.
 5. **Retour possible.** Garde la version en ligne dans une branche avant d'envoyer : `git push origin origin/main:refs/heads/avant-<date>`. Pas d'étiquette (tag) : elles sont refusées depuis Claude, et le refus bloque aussi la branche envoyée avec.

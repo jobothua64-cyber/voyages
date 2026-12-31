@@ -53,6 +53,8 @@ Le format d'un lieu est décrit dans `villes/LISEZ-MOI.md`. Il fait foi : les é
 - Rien ne se charge depuis un autre site, sauf les données demandées (GitHub, Open-Meteo, MET Norvège en secours). La règle de sécurité en tête de `index.html` (Content-Security-Policy) reste stricte : elle protège la clé du coffre.
 - Le coffre s'écrit au plus une fois toutes les 10 secondes, et quand l'appli passe à l'arrière-plan.
 - `sw.js` : changer `VERSION` à chaque mise à jour, et n'y lister que des fichiers qui existent.
+- Une mise à jour se voit dès la première ouverture (`essais/navigateurs/mise-a-jour.py`). Tant que personne n'a rien touché, l'appli bascule seule ; ensuite, un bandeau « Nouvelle version prête » attend qu'on le touche. Jamais de rechargement pendant un geste.
+- Un service du dehors peut refuser ou traîner : un second prend le relais au bout de 3 secondes (`app/service/meteo.js`), ou l'écran montre la dernière réponse avec son heure.
 - Vitesse, sur un téléphone lent simulé : premier écran en moins de 2,5 s, liste de 1 000 lieux en moins de 0,5 s, carte fluide au doigt.
 - Lisible en plein soleil et d'une main : texte de 16 points au moins, contraste de 4,5, boutons de 44 points, les gestes utiles en bas. Mode sombre. Aucun écran vide sans une phrase qui dit quoi faire.
 - Les identifiants des lieux et le format des cases ne changent jamais sans une migration essayée sur une copie du vrai tri.

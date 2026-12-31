@@ -9,6 +9,7 @@ Ce que chaque mise à jour change pour vous, la plus récente en haut.
 - La page « Allume la façade » s'essaie maintenant sur la vraie Barcelone.
 - La météo a un service de secours : quand le premier refuse, le second répond.
 - Un essai raté dit pourquoi en français, et le trajet marche même sans la carte en relief.
+- Une mise à jour se voit dès la première ouverture, plus à la deuxième.
 
 ## 30 décembre 2026
 

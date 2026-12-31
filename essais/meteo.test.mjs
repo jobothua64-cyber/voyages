@@ -23,9 +23,17 @@ test('service coupé, page d’erreur ou réponse incomplète : le second prend 
     assert.equal((await releve(41.39, 2.17, service(panne, rep(met)))).service, 'MET Norvège');
   }
 });
-test('un service qui ne répond jamais ne bloque pas', async () => {
-  const t = Date.now(), m = await releve(41.39, 2.17, { ...service(() => new Promise(() => {}), rep(met)), secondes: .05 });
-  assert.equal(m.service, 'MET Norvège'); assert.ok(Date.now() - t < 1000);
+test('un service qui traîne : le second part vite, sans attendre la fin', async () => {
+  const t = Date.now(), m = await releve(41.39, 2.17, { ...service(() => new Promise(() => {}), rep(met)), patience: .05, secondes: .4 });
+  assert.equal(m.service, 'MET Norvège'); assert.ok(Date.now() - t < 300); assert.match(m.rates[0], /tarde/);
+});
+test('le premier répond en retard, avant le second : il gagne quand même', async () => {
+  const plus = (ms, v) => () => new Promise(r => setTimeout(() => r(v), ms)), m = await releve(41.39, 2.17, { ...service(plus(80, rep(om)), plus(300, rep(met))), patience: .03 });
+  assert.equal(m.service, 'Open-Meteo'); assert.equal(m.temperature, 12.4);
+});
+test('le premier répond vite : le second n’est jamais dérangé', async () => {
+  const s = service(rep(om), rep(met)); await releve(41.39, 2.17, { ...s, patience: .03 }); await new Promise(r => setTimeout(r, 80));
+  assert.equal(s.vus.length, 1);
 });
 test('les deux en panne : une phrase en français, la raison à part', async () => {
   await assert.rejects(releve(41.39, 2.17, service(rep({}, false, 500), rep({}, false, 403))), e => { assert.match(e.message, /^Aucun service météo ne répond/); assert.equal(e.rates.length, 2); assert.match(e.rates[1], /403/); return true; });
