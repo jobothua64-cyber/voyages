@@ -25,6 +25,21 @@ export class Depot {
   dire(code) { return this.etat = code === 401 ? 'clé refusée' : code === 429 || code === 'trop' ? 'plus tard' : code === 403 ? 'accès refusé' : code === 404 ? 'coffre introuvable' : code === 'abime' ? 'copie abîmée' : code >= 500 || code === undefined ? 'hors ligne' : 'refusé'; }
   url(suite) { return `${API}/repos/${this.proprio}/${this.depot}/${suite}`; }
 
+  // Une clé qu'on vient de coller : elle voit le coffre, le tri y est, elle a le droit d'écrire. Sans ce contrôle, un coffre invisible ressemble à un coffre vide.
+  // L'essai d'écriture dépose un fragment qui n'entre dans aucun fichier ni dans l'historique.
+  async verifier() {
+    let r;
+    try {
+      r = await this.f(this.url(`contents/${this.chemin}`), { headers: this.entetes(), cache: 'no-store' });
+      if (r.status === 404) return { ok: false, etat: this.dire(404) };
+      if (!r.ok) return { ok: false, etat: this.dire(trop(r) ? 'trop' : r.status) };
+      try { depuisTexte(deb64((await r.json()).content)); } catch { return { ok: false, etat: this.dire('abime') }; }
+      r = await this.f(this.url('git/blobs'), { method: 'POST', headers: { ...this.entetes(), 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'essai de la clé', encoding: 'utf-8' }) });
+      if (!r.ok) return { ok: false, etat: trop(r) ? this.dire('trop') : r.status === 403 || r.status === 404 ? (this.etat = 'lecture seule') : this.dire(r.status) };
+      return { ok: true, etat: this.etat = 'à jour' };
+    } catch { return { ok: false, etat: this.etat = 'hors ligne' }; }
+  }
+
   async distant(ref) {
     const r = await this.f(this.url(`contents/${this.chemin}${ref ? `?ref=${ref}` : ''}`), { headers: this.entetes(), cache: 'no-store' });
     if (r.status === 404) return { doc: null, sha: null };
@@ -50,7 +65,7 @@ export class Depot {
       const local = this.local(), uni = d.doc ? fusion(local, d.doc) : local; // même instant : rien ne peut changer entre les deux
       if (!pareil(uni, local)) this.garder(uni);
       if (d.doc && pareil(uni, d.doc)) { this.etat = 'à jour'; return { etat: this.etat }; }
-      if (!d.doc && !Object.keys(uni.cases).length) { this.etat = 'à jour'; return { etat: this.etat }; }
+      if (!d.doc && !Object.keys(uni.cases).length) return { etat: this.dire(404), code: 404 }; // rien ici, rien là-bas : ce n'est pas « à jour »
       const n = d.doc ? differences(uni, d.doc).length : Object.keys(uni.cases).length;
       let w;
       try {
@@ -63,8 +78,8 @@ export class Depot {
     this.etat = 'à refaire'; return { etat: this.etat };
   }
   // Les copies de secours datées
-  async copies(n = 30) {
-    const r = await this.f(this.url(`commits?path=${encodeURIComponent(this.chemin)}&per_page=${n}`), { headers: this.entetes() });
+  async copies(n = 30, page = 1) {
+    const r = await this.f(this.url(`commits?path=${encodeURIComponent(this.chemin)}&per_page=${n}&page=${page}`), { headers: this.entetes() });
     if (!r.ok) throw Object.assign(new Error('copies illisibles'), { code: r.status });
     return (await r.json()).map(c => ({ id: c.sha, quand: c.commit.author.date, quoi: c.commit.message.split('\n')[0] }));
   }

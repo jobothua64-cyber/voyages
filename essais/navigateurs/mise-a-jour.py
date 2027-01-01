@@ -25,7 +25,7 @@ try:
         c = b.new_context(viewport={'width': 390, 'height': 760}, locale='fr-FR'); g = c.new_page(); g.on('pageerror', lambda e: mal.append('erreur : ' + str(e)))
         g.goto(f'http://localhost:{PORT}/index.html'); attendre(g, '!!navigator.serviceWorker.controller', 30); g.wait_for_timeout(1500)
         g.evaluate("localStorage.setItem('temoin','gardé')")
-        change('index.html', r'<title>[^<]*</title>', '<title>NOUVELLE</title>'); change('sw.js', r"VERSION = '[^']*'", "VERSION = 'essai-9999'")
+        change('index.html', r'<title>[^<]*</title>', '<title>NOUVELLE</title>'); change('sw.js', r"VERSION = '[^']*'", "VERSION = 'appli-9999-01-01-1'")
         g.goto(f'http://localhost:{PORT}/index.html'); t = attendre(g, "document.title==='NOUVELLE'", 30)
         print(f'Nouvelle version vue dès la première ouverture, en {t:.1f} s' if t is not None else 'PREMIÈRE OUVERTURE : ENCORE L’ANCIENNE')
         if g.evaluate("localStorage.getItem('temoin')") != 'gardé': mal.append('la mémoire a été perdue')

@@ -56,6 +56,12 @@ export function depuisTexte(s) {
   for (const [k, c] of Object.entries(d.cases)) if (!Array.isArray(c) || c.length !== 3 || !Number.isFinite(c[1])) throw new Error('case abîmée : ' + k);
   return d;
 }
+// Un fichier coupé ou abîmé : on sauve toutes les lignes encore lisibles.
+export function sauver(s, nom) {
+  const d = vide(nom);
+  for (const l of String(s).split('\n')) { const m = /^("(?:[^"\\]|\\.)+"):(\[.*\]),?$/.exec(l.trim()); if (!m) continue; try { const c = JSON.parse(m[2]); if (c.length === 3 && Number.isFinite(c[1])) d.cases[JSON.parse(m[1])] = c; } catch { /* ligne perdue */ } }
+  return d;
+}
 export const pareil = (a, b) => {
   const x = Object.keys(a.cases), y = Object.keys(b.cases);
   return x.length === y.length && x.every(k => b.cases[k] && txt(a.cases[k]) === txt(b.cases[k]));

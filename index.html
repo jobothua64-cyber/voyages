@@ -4,37 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: https://api.github.com https://api.open-meteo.com https://api.met.no; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: https://api.github.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Voyages">
-<meta name="theme-color" content="#2f3f6b">
-<title>Voyages, essai de l’iPhone</title>
+<meta name="theme-color" content="#16140f">
+<meta name="color-scheme" content="light dark">
+<title>Voyages</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="app/icones/icone-180.png">
 <link rel="stylesheet" href="app/lib/maplibre-gl.css">
-<link rel="stylesheet" href="app/essai.css">
+<link rel="stylesheet" href="app/appli.css">
 </head>
 <body>
-<header>
-  <div id="carte" role="img" aria-label="Barcelone en relief, avec un trajet à pied de la Sagrada Família à Sant Pau"></div>
-  <h1>Allume la façade</h1>
-  <p id="legende">Barcelone arrive…</p>
-</header>
-<main>
-  <div class="corniche" aria-hidden="true"></div>
-  <div id="fenetres"></div>
-  <section class="rez">
-    <p id="detail" aria-live="polite">Chaque fenêtre est un essai. Elle s’allume si ton iPhone sait le faire.</p>
-    <div id="suite" hidden>
-      <button id="copier" type="button">Copier le résultat</button>
-      <a id="claude" rel="noopener">Essayer « Demander à Claude »</a>
-    </div>
-    <button id="lancer" type="button">Lancer les essais</button>
-  </section>
+<div id="barre" aria-hidden="true"></div>
+<main id="ecran-carte" class="ecran">
+  <div id="carte" role="region" aria-label="Carte"></div>
+  <div id="haut"></div>
+  <div id="boutons"></div>
+  <section id="volet" data-haut="bas" aria-label="Lieux"></section>
 </main>
+<main id="ecran-lieux" class="ecran defile" hidden></main>
+<main id="ecran-carnet" class="ecran defile" hidden></main>
+<nav id="onglets" aria-label="Écrans"></nav>
+<article id="fiche" hidden></article>
+<div id="bandeau" role="status" aria-live="polite"></div>
+<script src="app/secours.js"></script>
 <script src="app/lib/pmtiles.js"></script>
-<script type="module" src="app/essai.js"></script>
+<script type="module" src="app/appli.js"></script>
 </body>
 </html>

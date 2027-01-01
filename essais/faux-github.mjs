@@ -20,6 +20,7 @@ export class FauxGitHub {
   }
   #r(status, corps) { return { ok: status < 300, status, json: async () => JSON.parse(JSON.stringify(corps ?? null)) }; }
   #repondre(u, o) {
+    if (u.pathname.endsWith('/git/blobs')) return this.lectureSeule ? this.#r(403, { message: 'Resource not accessible by personal access token' }) : this.#r(201, { sha: 'f' });
     const m = u.pathname.match(/^\/repos\/[^/]+\/[^/]+\/(contents|commits)\/?(.*)$/);
     if (m[1] === 'commits') return this.#r(200, this.suite.filter(c => c.chemin === u.searchParams.get('path')).slice().reverse().slice(0, +u.searchParams.get('per_page') || 30).map(c => ({ sha: c.id, commit: { message: c.message, author: { date: c.date } } })));
     const chemin = m[2], ref = u.searchParams.get('ref'), f = ref ? this.suite.find(c => c.id === ref) : this.fichiers.get(chemin);

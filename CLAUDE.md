@@ -30,13 +30,18 @@ app/coeur/      calcul pur, sans écran ni réseau, essayé dans Node
   horaires.js     ouvert, fermé ou « pas vérifié », à n'importe quelle date
   soleil.js       lever, coucher, façade au soleil
   trajets.js      à pied par les vraies rues, et métro
+  liste.js        ranger les lieux : par avis, par distance, par heure de fermeture ; tout ce qui est caché est compté
   viseur.js       distance, direction, « qu'est-ce que je regarde ? »
   maintenant.js   trois idées, leurs raisons, l'heure limite pour partir
 app/service/    ce qui parle au dehors
   depot.js        le coffre : lit, fusionne, garde dans voyages-prive
   meteo.js        le temps qu'il fait, par deux services, avec son heure
   valise.js       une ville rangée dans le téléphone, par tranches, reprise après coupure
-app/ecrans/     un dossier par écran : carte, maintenant, lieux, programme, carnet
+  carnet.js       le tri dans ce téléphone : gestes, annuler, copies, envoi au coffre, la clé
+  version.js      nouvelle version, et retour à celle d'avant
+app/appli.js    le chef d'orchestre
+app/ecrans/     carte, lieux, fiche, carnet, outils (à venir : maintenant, programme)
+essai.html      la page « Allume la façade », douze essais du téléphone
 app/lib/        ce qu'on emprunte (carte, polices), avec les licences
 villes/<ville>/ lieux.json, reperes.json, ville.json, rues.json, metro.json, carte.pmtiles, photos/
 essais/         node --test "essais/*.test.mjs" ; essais/navigateurs/ pour les deux moteurs
@@ -54,6 +59,9 @@ Le format d'un lieu est décrit dans `villes/LISEZ-MOI.md`. Il fait foi : les é
 - Le coffre s'écrit au plus une fois toutes les 10 secondes, et quand l'appli passe à l'arrière-plan.
 - `sw.js` : changer `VERSION` à chaque mise à jour, et n'y lister que des fichiers qui existent.
 - Une mise à jour se voit dès la première ouverture (`essais/navigateurs/mise-a-jour.py`). Tant que personne n'a rien touché, l'appli bascule seule ; ensuite, un bandeau « Nouvelle version prête » attend qu'on le touche. Jamais de rechargement pendant un geste.
+- Une nouvelle version n'entre que si l'ancienne a un moment de repos : pas de flot continu de téléchargements (les photos partent une à la fois, avec une pause).
+- Annuler ne défait que les cases du geste, et revenir à une copie ne touche que les avis de la personne qui le demande.
+- L'essai complet : `python3 essais/navigateurs/appli.py` (coffre simulé, deux téléphones, mode avion, copies, version d'avant, avril 2027).
 - Un service du dehors peut refuser ou traîner : un second prend le relais au bout de 3 secondes (`app/service/meteo.js`), ou l'écran montre la dernière réponse avec son heure.
 - Vitesse, sur un téléphone lent simulé : premier écran en moins de 2,5 s, liste de 1 000 lieux en moins de 0,5 s, carte fluide au doigt.
 - Lisible en plein soleil et d'une main : texte de 16 points au moins, contraste de 4,5, boutons de 44 points, les gestes utiles en bas. Mode sombre. Aucun écran vide sans une phrase qui dit quoi faire.

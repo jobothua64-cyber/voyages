@@ -96,3 +96,10 @@ test('copie en ligne abîmée : on ne l’écrase pas', async () => {
   d.changer(x => changerStatut(x, 'a', 'j', 'voir', { tel: 't1' })); assert.equal((await d.synchroniser()).etat, 'copie abîmée'); assert.equal(ecrit, 0);
 });
 test('mémoire du téléphone abîmée : mise de côté, et l’appli repart', () => { const [d, m] = unDepot(async () => reponse(500), '{"cassé'); assert.deepEqual(d.local().cases, {}); assert.equal(m.cote, '{"cassé'); });
+
+test('clé collée : coffre invisible, lecture seule ou bonne, on le sait tout de suite', async () => {
+  const gh = new FauxGitHub(), A = tel(gh, 'A'); assert.deepEqual(await A.d.verifier(), { ok: false, etat: 'coffre introuvable' });
+  A.geste('a', 'j', 'vu', 1); await A.d.synchroniser(); gh.lectureSeule = true; assert.deepEqual(await A.d.verifier(), { ok: false, etat: 'lecture seule' });
+  gh.lectureSeule = false; const n = gh.ecrits; assert.deepEqual(await A.d.verifier(), { ok: true, etat: 'à jour' }); assert.equal(gh.ecrits, n);
+  A.t.reseau = false; assert.equal((await A.d.verifier()).etat, 'hors ligne');
+});
